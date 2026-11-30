@@ -35,13 +35,13 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python: ["3.12", "3.13"]
+        python: ["3.13", "3.14"]
         include:
           # Time handling and paths differ by platform, so sample the others once.
           - os: windows-latest
-            python: "3.12"
+            python: "3.14"
           - os: macos-latest
-            python: "3.12"
+            python: "3.14"
     env:
       HYPOTHESIS_PROFILE: ci
     steps:
