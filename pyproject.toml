@@ -35,9 +35,9 @@ sim = ["numpy>=2.3", "scipy>=1.16"]
 isoglyc = "isoglyc.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/isoglyc/isoglyc"
-Issues = "https://github.com/isoglyc/isoglyc/issues"
-Changelog = "https://github.com/isoglyc/isoglyc/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/murphyc7/isoglyc"
+Issues = "https://github.com/murphyc7/isoglyc/issues"
+Changelog = "https://github.com/murphyc7/isoglyc/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [

@@ -1,6 +1,6 @@
 # Isoglyc
 
-[![CI](https://github.com/isoglyc/isoglyc/actions/workflows/ci.yml/badge.svg)](https://github.com/isoglyc/isoglyc/actions/workflows/ci.yml)
+[![CI](https://github.com/murphyc7/isoglyc/actions/workflows/ci.yml/badge.svg)](https://github.com/murphyc7/isoglyc/actions/workflows/ci.yml)
 
 **Research and education toolkit for hybrid closed loop (HCL) insulin delivery simulation and diabetes data analysis.**
 
