@@ -6,7 +6,7 @@ Requires Python 3.13 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 make sync
-uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
+uv run pre-commit install
 make check
 ```
 

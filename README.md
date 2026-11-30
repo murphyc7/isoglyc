@@ -29,7 +29,7 @@ make check    # lint, type-check, architecture contracts, tests, docs
 Install the git hooks once:
 
 ```bash
-uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
+uv run pre-commit install
 ```
 
 See [CONTRIBUTING](CONTRIBUTING.md) before opening a pull request.

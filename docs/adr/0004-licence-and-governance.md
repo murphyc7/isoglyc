@@ -18,6 +18,6 @@ The project is solo-maintained, open to collaboration, medical-adjacent, and may
 
 ## Consequences
 
-- Contributors keep their copyright and grant a licence under the DCO.
+- Contributions are accepted under Apache-2.0 licensing.
 - Strict merge rules slow solo changes slightly but build trust for later contributors.
 - The licence should be revisited before any commercial or clinical use.
