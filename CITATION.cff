@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use Isoglyc in research, please cite it using these details."
+title: "Isoglyc"
+type: software
+abstract: >-
+  Research and education toolkit for hybrid closed loop insulin delivery simulation and
+  diabetes data analysis. Not a medical device.
+license: Apache-2.0
+repository-code: "https://github.com/murphyc7/isoglyc"
+version: "0.0.1"
+authors:
+  - family-names: "Murphy"
+    given-names: "C."
+    orcid: "https://orcid.org/0000-0001-9828-9874"

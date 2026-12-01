@@ -1,0 +1,22 @@
+site_name: Isoglyc
+site_description: Research and education toolkit for hybrid closed loop simulation and glucose data analysis
+repo_url: https://github.com/murphyc7/isoglyc
+theme:
+  name: material
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+nav:
+  - Home: index.md
+  - Development: development.md
+  - Architecture decisions:
+      - adr/index.md
+      - "0001 Scope and non-goals": adr/0001-scope-and-non-goals.md
+      - "0002 Canonical data model": adr/0002-canonical-data-model.md
+      - "0003 Plugin architecture and layering": adr/0003-plugin-architecture-and-layering.md
+      - "0004 Licence and governance": adr/0004-licence-and-governance.md
+      - "0005 Numerics and determinism": adr/0005-numerics-and-determinism.md
+  - Safety:
+      - safety/hazard-log.md

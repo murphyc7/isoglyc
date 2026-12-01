@@ -1,0 +1,135 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "isoglyc"
+version = "0.0.1"
+description = "Research and education toolkit for hybrid closed loop insulin delivery simulation and diabetes data analysis. Not a medical device."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["diabetes", "closed-loop", "simulation", "cgm", "control", "research"]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Typing :: Typed",
+]
+# The core stays dependency-free. Heavier stacks live in extras.
+dependencies = []
+
+[project.optional-dependencies]
+analysis = ["numpy>=2.3", "pandas>=2.3"]
+sim = ["numpy>=2.3", "scipy>=1.16"]
+# Planned, added when the corresponding slice starts: ml, report, jax.
+
+[project.scripts]
+isoglyc = "isoglyc.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/murphyc7/isoglyc"
+Issues = "https://github.com/murphyc7/isoglyc/issues"
+Changelog = "https://github.com/murphyc7/isoglyc/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.110",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "import-linter>=2.0",
+    "pre-commit>=3.8",
+]
+docs = ["mkdocs-material>=9.5"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/isoglyc"]
+
+# ruff
+[tool.ruff]
+src = ["src", "tests"]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",   # pycodestyle, pyflakes
+    "I",             # isort
+    "UP",            # pyupgrade
+    "B",             # bugbear
+    "SIM", "C4",     # simplifications, comprehensions
+    "RUF", "PT", "N",
+    "DTZ",           # naive datetimes are banned: time handling is central here
+    "S",             # bandit-style checks
+    "T20",           # no stray print()
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"src/isoglyc/cli.py" = ["T20"]
+"scripts/**" = ["T20"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# mypy
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+mypy_path = "scripts"
+files = ["src", "tests", "scripts"]
+
+# pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = "-ra --strict-markers --strict-config --cov=isoglyc --cov-report=term-missing --cov-fail-under=90"
+filterwarnings = ["error"]
+markers = [
+    "slow: long-running tests",
+    "validation: statistical tests that compare models or importers against reality",
+    "contract: shared suites every plugin implementation must pass",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["isoglyc"]
+
+[tool.coverage.report]
+exclude_also = ["if __name__ == .__main__.:", "raise NotImplementedError"]
+
+# import-linter
+[tool.importlinter]
+root_package = "isoglyc"
+
+[[tool.importlinter.contracts]]
+name = "Information barrier: controllers never see plant truth or the data model"
+type = "forbidden"
+source_modules = ["isoglyc.controllers"]
+forbidden_modules = ["isoglyc.plant", "isoglyc.datamodel", "isoglyc.simulation"]
+
+[[tool.importlinter.contracts]]
+name = "Analysis stack is independent of the simulation stack"
+type = "forbidden"
+source_modules = ["isoglyc.ingest", "isoglyc.metrics", "isoglyc.analysis"]
+forbidden_modules = ["isoglyc.plant", "isoglyc.controllers", "isoglyc.simulation"]
+
+[[tool.importlinter.contracts]]
+name = "Core depends on nothing else in the package"
+type = "forbidden"
+source_modules = ["isoglyc.core"]
+forbidden_modules = [
+    "isoglyc.datamodel", "isoglyc.plugins", "isoglyc.ingest", "isoglyc.metrics",
+    "isoglyc.analysis", "isoglyc.plant", "isoglyc.sensor", "isoglyc.controllers",
+    "isoglyc.simulation",
+]
