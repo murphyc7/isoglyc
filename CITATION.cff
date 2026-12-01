@@ -9,5 +9,6 @@ license: Apache-2.0
 repository-code: "https://github.com/murphyc7/isoglyc"
 version: "0.0.1"
 authors:
-  - family-names: "TODO"
-    given-names: "TODO"
+  - family-names: "Murphy"
+    given-names: "C."
+    orcid: "https://orcid.org/0000-0001-9828-9874"
