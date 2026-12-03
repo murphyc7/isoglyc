@@ -4,7 +4,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
-- Add relevant badges to `README.md` ([]()).
+- Add relevant badges to `README.md` ([#7](https://github.com/murphyc7/isoglyc/pull/7)).
 - Update: development docs, PR template ([#6](https://github.com/murphyc7/isoglyc/pull/6)).
 
 ## [0.0.1]
