@@ -4,6 +4,8 @@
 
 ## Checklist
 
+Checks unrelated to the changes made can be confirmed by author; checks relevant to changes made to be confirmed by reviewer(s).
+
 - [ ] `make check` passes locally
 - [ ] Tests added or updated
 - [ ] No real health data in this PR (code, fixtures, screenshots, logs)
