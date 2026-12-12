@@ -1,6 +1,6 @@
 # ADR-0003: Plugin architecture and layering
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

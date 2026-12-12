@@ -1,6 +1,6 @@
 # ADR-0005: Numerics and determinism
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

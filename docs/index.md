@@ -16,7 +16,7 @@ Simulated runs and real exports share one canonical schema, so metrics and repor
 
 Each slice is demonstrable and independently mergeable.
 
-1. **Foundation** (current): repository, CI, ADRs, architecture contracts, governance.
+1. **Foundation**: repository, CI, ADRs, architecture contracts, governance.
 2. **First useful slice:** `Dataset` and `SensorSession`, CareLink importer, time-weighted CGM metrics, HTML report with a mmol/L toggle.
 3. **Second importer:** Dexcom Clarity if data is available, otherwise the generic CSV mapper.
 4. **Forecasting benchmark:** baselines, leakage-safe evaluation, first ML model.

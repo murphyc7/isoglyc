@@ -1,6 +1,6 @@
 # ADR-0001: Scope and non-goals
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 

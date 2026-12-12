@@ -1,6 +1,6 @@
 # ADR-0002: Canonical data model and capability tiers
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
