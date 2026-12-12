@@ -14,7 +14,7 @@ make check
 
 ## Conventions
 
-- Small commits with descriptive commit comments.
+- Small commits with descriptive commit messages.
 - Significant decisions get an ADR in `docs/adr/`.
 - Real health data never enters the repository. Use `tests/fixtures/synthetic/`.
 

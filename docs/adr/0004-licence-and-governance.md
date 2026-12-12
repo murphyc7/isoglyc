@@ -1,6 +1,6 @@
 # ADR-0004: Licence and governance
 
-**Status:** Proposed (licence choice to be confirmed by the maintainer)
+**Status:** Accepted
 
 ## Context
 
@@ -9,7 +9,7 @@ The project is solo-maintained, open to collaboration, medical-adjacent, and may
 ## Decision
 
 1. **Apache-2.0.** It carries an explicit patent grant and standard no-warranty and no-liability terms, and it is permissive enough for wrapper applications. MIT was considered (simpler, no patent grant). Copyleft licences were rejected because they would deter wrapper apps.
-2. **Protected `main`:** pull requests only, one approving review, code owner review, required CI and DCO checks, linear history, no force pushes. `CODEOWNERS` covers ADRs, controllers and core.
+2. **Protected `main`:** pull requests only, one approving review, code owner review, required CI checks, linear history, no force pushes. `CODEOWNERS` covers ADRs, controllers and core.
 3. **Descriptive Commits** and **Semantic Versioning,** with a Keep a Changelog file.
 4. **Releases** through GitHub Actions and PyPI trusted publishing, with no stored tokens.
 5. **Code of conduct:** Contributor Covenant.
