@@ -4,6 +4,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Finalise ADRs and docs ([#9](https://github.com/murphyc7/isoglyc/pull/9)).
 - Add relevant badges to `README.md` ([#7](https://github.com/murphyc7/isoglyc/pull/7)).
 - Update: development docs, PR template ([#6](https://github.com/murphyc7/isoglyc/pull/6)).
 
