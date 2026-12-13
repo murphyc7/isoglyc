@@ -96,7 +96,7 @@ files = ["src", "tests", "scripts"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["scripts"]
-addopts = "-ra --strict-markers --strict-config --cov=isoglyc --cov-report=term-missing --cov-fail-under=99"
+addopts = "-ra --strict-markers --strict-config --cov=isoglyc --cov-report=term-missing --cov-fail-under=100"
 filterwarnings = ["error"]
 markers = [
     "slow: long-running tests",
