@@ -74,7 +74,7 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "DTZ001"]
 "src/isoglyc/cli.py" = ["T20"]
 "scripts/**" = ["T20"]
 
@@ -110,7 +110,8 @@ exclude_also = ["if __name__ == .__main__.:", "raise NotImplementedError"]
 
 # import-linter
 [tool.importlinter]
-root_package = "isoglyc"
+root_packages = ["isoglyc", "pandas", "numpy"]
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Information barrier: controllers never see plant truth or the data model"
@@ -132,4 +133,19 @@ forbidden_modules = [
     "isoglyc.datamodel", "isoglyc.plugins", "isoglyc.ingest", "isoglyc.metrics",
     "isoglyc.analysis", "isoglyc.plant", "isoglyc.sensor", "isoglyc.controllers",
     "isoglyc.simulation",
+]
+
+[[tool.importlinter.contracts]]
+name = "Core is standard library only"
+type = "forbidden"
+source_modules = ["isoglyc.core"]
+forbidden_modules = ["pandas", "numpy"]
+
+[[tool.importlinter.contracts]]
+name = "Data model sits directly above core"
+type = "forbidden"
+source_modules = ["isoglyc.datamodel"]
+forbidden_modules = [
+    "isoglyc.plugins", "isoglyc.ingest", "isoglyc.metrics", "isoglyc.analysis",
+    "isoglyc.plant", "isoglyc.sensor", "isoglyc.controllers", "isoglyc.simulation",
 ]
