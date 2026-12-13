@@ -560,6 +560,9 @@ wheels = [
 name = "isoglyc"
 version = "0.0.1"
 source = { editable = "." }
+dependencies = [
+    { name = "tzdata", marker = "sys_platform == 'win32'" },
+]
 
 [package.optional-dependencies]
 analysis = [
@@ -596,6 +599,7 @@ requires-dist = [
     { name = "pandas", marker = "extra == 'sim'", specifier = ">=2.3" },
     { name = "scipy", marker = "extra == 'analysis'", specifier = ">=1.16" },
     { name = "scipy", marker = "extra == 'sim'", specifier = ">=1.16" },
+    { name = "tzdata", marker = "sys_platform == 'win32'", specifier = ">=2024.2" },
 ]
 provides-extras = ["analysis", "sim"]
 

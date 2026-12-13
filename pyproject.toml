@@ -24,7 +24,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 # The core stays dependency-free. Heavier stacks live in extras.
-dependencies = []
+dependencies = [
+    "tzdata>=2024.2 ; sys_platform == 'win32'",
+]
 
 [project.optional-dependencies]
 analysis = ["numpy>=2.3", "pandas>=2.3", "scipy>=1.16"]
@@ -94,7 +96,7 @@ files = ["src", "tests", "scripts"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["scripts"]
-addopts = "-ra --strict-markers --strict-config --cov=isoglyc --cov-report=term-missing --cov-fail-under=90"
+addopts = "-ra --strict-markers --strict-config --cov=isoglyc --cov-report=term-missing --cov-fail-under=99"
 filterwarnings = ["error"]
 markers = [
     "slow: long-running tests",
