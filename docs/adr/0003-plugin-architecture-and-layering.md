@@ -4,9 +4,7 @@
 
 ## Context
 
-The project aims to support many data sources, plant models, insulin models and controllers over
-time, from one maintainer and later contributors. It also needs a hard separation between what a
-controller may see and the simulated truth.
+The project aims to support many data sources, plant models, insulin models and controllers over time, from one maintainer and later contributors. It also needs a hard separation between what a controller may see and the simulated truth. The generic registry lives in `plugins`. Each plugin Protocol lives beside the code that uses it, for example `Importer` in `ingest`, so `plugins` never imports the data model. An import-linter contract enforces this.
 
 ## Decision
 
