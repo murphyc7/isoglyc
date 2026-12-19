@@ -14,7 +14,8 @@ class Capability(Flag):
     CARBS = auto()
     BOLUS_DOSES = auto()
     BASAL_INJECTIONS = auto()
-    BASAL_DELIVERY = auto()
+    BASAL_SCHEDULE = auto()
+    AUTO_INSULIN_DAILY = auto()
     PUMP_SETTINGS = auto()
     LOOP_STATE = auto()
 
