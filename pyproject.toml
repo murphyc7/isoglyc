@@ -152,3 +152,12 @@ forbidden_modules = [
     "isoglyc.plugins", "isoglyc.ingest", "isoglyc.metrics", "isoglyc.analysis",
     "isoglyc.plant", "isoglyc.sensor", "isoglyc.controllers", "isoglyc.simulation",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Plugin infrastructure is generic"
+type = "forbidden"
+source_modules = ["isoglyc.plugins"]
+forbidden_modules = [
+    "isoglyc.datamodel", "isoglyc.ingest", "isoglyc.metrics", "isoglyc.analysis",
+    "isoglyc.plant", "isoglyc.sensor", "isoglyc.controllers", "isoglyc.simulation",
+]
