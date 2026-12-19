@@ -1,15 +1,12 @@
 # Isoglyc
 
-[![CI](https://github.com/murphyc7/isoglyc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/murphyc7/isoglyc/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/isoglyc)](https://pypi.org/project/isoglyc/)
-[![Python](https://img.shields.io/pypi/pyversions/isoglyc)](https://pypi.org/project/isoglyc/)
-[![Licence](https://img.shields.io/github/license/murphyc7/isoglyc)](https://github.com/murphyc7/isoglyc/blob/main/LICENSE)
-
-[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
-
-![Not a medical device](https://img.shields.io/badge/not%20a%20medical%20device-research%20only-red)
+| | |
+|---|---|
+| **Build** | [![CI](https://github.com/murphyc7/isoglyc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/murphyc7/isoglyc/actions/workflows/ci.yml) [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/murphyc7/isoglyc/blob/main/.pre-commit-config.yaml) |
+| **Package** | [![PyPI](https://img.shields.io/pypi/v/isoglyc)](https://pypi.org/project/isoglyc/) [![Python](https://img.shields.io/pypi/pyversions/isoglyc)](https://pypi.org/project/isoglyc/) [![Release](https://img.shields.io/github/v/release/murphyc7/isoglyc)](https://github.com/murphyc7/isoglyc/releases) |
+| **Quality** | [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv) [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/) ![Typed](https://img.shields.io/badge/typing-py.typed-blue) |
+| **Project** | [![Licence](https://img.shields.io/github/license/murphyc7/isoglyc)](https://github.com/murphyc7/isoglyc/blob/main/LICENSE) [![Last commit](https://img.shields.io/github/last-commit/murphyc7/isoglyc)](https://github.com/murphyc7/isoglyc/commits/main) ![Status](https://img.shields.io/badge/status-pre--alpha-orange) |
+| **Scope** | ![Not a medical device](https://img.shields.io/badge/not%20a%20medical%20device-research%20only-red) |
 
 **Research and education toolkit for hybrid closed loop (HCL) insulin delivery simulation and diabetes data analysis.**
 
