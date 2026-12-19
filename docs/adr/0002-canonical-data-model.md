@@ -16,7 +16,7 @@ record. Silent assumptions (resampling, unit guesses, time zones) are the main s
 4. **Sensor sessions are first-class:** manufacturer, model, nominal sampling interval, original units, warm-up, calibration events, start and end. Analyses report per session.
 5. **Provenance on every insulin record:** `pump_auto`, `pump_manual`, `pen_smart`, `pen_logged`, `inferred`, plus a completeness score and the raw source record identifier.
 6. **Time:** timestamps are UTC with the original local offset retained. Naive datetimes are rejected. DST, travel and clock drift have explicit tests.
-7. **Units:** glucose is mg/dL internally, the original unit and value are preserved per record, and display units (mg/dL or mmol/L) are chosen per report. Insulin in units (U), carbohydrate in grams.
+7. **Units:** glucose is mg/dL internally, the original unit and value are preserved per session (see [ADR-0006](./0006-table-and-backend-dataset-shape.md)), and display units (mg/dL or mmol/L) are chosen per report. Insulin in units (U), carbohydrate in grams.
 8. **No silent resampling.** Metrics are time-weighted over irregular sampling. Interpolation is explicit and logged.
 9. **Data-sufficiency gating** precedes headline metrics, following the consensus CGM guidance.
 10. **Latent data:** when insulin or meals are absent, they are latent and inferred values are labelled hypotheses with uncertainty.

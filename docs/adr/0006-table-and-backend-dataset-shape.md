@@ -1,44 +1,59 @@
 # ADR-0006: Table backend and Dataset shape
 
-**Status:** Proposed
+**Status:** Proposed (2026-12-19). Supersedes the 2026-12-13 [draft](https://github.com/murphyc7/isoglyc/blob/4bf6007b64409c4570bdac6bab553d68c5c6b646/docs/adr/0006-table-and-backend-dataset-shape.md).
 
 ## Context
 
-ADR-0002 defines one canonical schema for real exports and simulator output, but it leaves open the table backend, the exact column layout, how a `Dataset` is persisted, and how original glucose units are kept. The first data model code has to make these choices to be usable. This ADR records what the code does and lists what is still open.
+ADR-0002 defines one canonical schema for real exports and simulator output, but it leaves open the table backend, the column layout, persistence and the treatment of original units. PR 1 of slice 2 chose provisional answers. Inspecting a real CareLink export (780G with a Simplera sensor, structure only, no values recorded here) showed that the provisional insulin table did not match what the export contains. This revision records the corrected decisions.
+
+## What the export showed
+
+- Insulin appears as three different kinds of record, not one:
+  - boluses, two rows each (a request row and a completion row)
+  - a programmed basal rate that changes at fixed times, which is a schedule and not delivered insulin
+  - automatic insulin as one total per local date, with no time-resolved delivery
+- The glucose values are on a 0.1 mmol/L grid and are not whole mg/dL.
+- Timestamps are local pump time with no offset. One manual clock set-back appears in the data, and the file mixes newest-first ordering across blocks.
 
 ## Decision
 
-1. **pandas is the table backend.** It comes in through the `analysis` extra and fits the scikit-learn and plotting tools planned for the ML and reporting work. It is confined to `datamodel/tables.py` and `datamodel/dataset.py`. The `core` package stays standard
-   library only, and an import-linter contract enforces both rules.
-2. **Three canonical tables,** glucose, insulin and carbohydrate. Every table has:
-   - `utc`: timezone-aware UTC instants, sorted ascending. Validators check the time zone, not the resolution, because pandas 2.x and 3.x differ on it.
-   - `offset_minutes`: integer, the UTC offset of the recording clock.
+1. **pandas is the table backend.** It is confined to `datamodel/tables.py` and `datamodel/dataset.py`. The `core` package stays standard library only, and import-linter enforces both rules.
+2. **Canonical tables.** Every table has `utc` (timezone-aware UTC, sorted ascending) and `offset_minutes` (integer, the recording clock's UTC offset). Required columns may not be empty, extra columns are allowed and kept.
 
-   | Table | Further required columns |
-   |---|---|
-   | glucose | `glucose_mgdl` (positive, finite), `session_id` |
-   | insulin | `units` (non-negative, finite), `kind`, `provenance` |
-   | carbs | `grams` (non-negative, finite) |
+   | Table | One row is | Further required columns |
+   |---|---|---|
+   | glucose | one reading | `glucose_mgdl` (positive, finite), `session_id`; unique per `(session_id, utc)` |
+   | boluses | one bolus, timed at the request | `units_requested`, `units_delivered` (may be empty unless status is delivered), `source`, `provenance`, `status` |
+   | carbs | one carbohydrate entry | `grams` (non-negative, finite) |
+   | basal_schedule | a programmed rate starting at `utc` | `rate_u_per_h` (non-negative). This is not delivered insulin |
+   | auto_insulin_daily | one local date's total | `local_date` (ISO, unique), `units`. This is not time-resolved |
 
-   Required columns may not contain missing values, and extra columns are allowed and kept. Glucose rows must be unique per `(session_id, utc)`. Ids, kinds and provenance use the pandas `string` dtype in the builders, and an empty frame is accepted whatever its dtype.
-3. **Insulin kinds** are `bolus`, `basal_delivery` (the small automatic amounts a pump delivers each cycle, in units) and `basal_injection`. Each maps to a capability, and a table may not contain a kind whose capability is undeclared. These kinds are provisional until a real CareLink export has been inspected.
-4. **`Dataset` is validated on construction.** It is a frozen dataclass compared by identity. It checks session ids, that every glucose row refers to a known session, and that the declared capabilities and the tables agree in both directions. `PUMP_SETTINGS` and
-   `LOOP_STATE` are rejected until they have tables.
-5. **The manifest** carries `schema_version`, `dataset_id`, `source`, capability names, sessions and per-table row counts. `Dataset.from_manifest` checks the version and the row counts against the tables it is given. Writing and reading the tables themselves is not part of this decision.
+   `status` is `delivered`, `cancelled` or `not_delivered`. Provenance is the ADR-0002 enum.
+3. **Capabilities.** `BASAL_DELIVERY` is removed. `BASAL_SCHEDULE` and `AUTO_INSULIN_DAILY` are added. Each table maps to exactly one capability, and a table and its capability must agree in both directions. `BASAL_INJECTIONS`, `PUMP_SETTINGS` and `LOOP_STATE` are rejected until they have tables.
+4. **Original units are kept per session** (`SensorSession.original_unit`), not per record. The export's values sit on a 0.1 mmol/L grid, so converting to mg/dL loses nothing the source had. This amends ADR-0002, which said per record.
+5. **`Dataset` is validated on construction.** It is a frozen dataclass compared by identity. `schema_version` is 2 and the manifest carries per-table row counts.
+6. **Importer rules (for the CareLink importer PR, recorded here so the schema is justified):**
+   - a bolus is identified by its number plus a one-hour window, because numbers are reused more than a day apart; request and completion rows are paired, and cancellations are attached by time
+   - a wizard row is linked by identical timestamp, with a nearest-time fallback
+   - basal rows are loaded into `basal_schedule` and never summed as insulin
+   - the clock is resolved with a configured zone plus the file-order boundary of a manual clock change; DST handling uses `fold` per segment
+   - overlapping exports are de-duplicated by content, not by the per-file `Index`
 
 ## Open items
 
 | Item | Options | Needed before |
 |---|---|---|
-| Original glucose units | ADR-0002 says original units and values are kept per record, but the model keeps only `original_unit` per session. Either accept this, or add an optional `original_value` column | The CareLink importer |
-| Persistence | A directory of Parquet files (via `pyarrow`, once its 3.14 wheel support is confirmed) plus `manifest.json` with a sha256 per table | The first command that saves or loads a dataset |
-| Validation library | Keep the hand-written validators, or adopt `pandera` | Adding more tables |
-| Backend | Stay with pandas, or move to Polars if real-data volume or speed demands it | Slice 3, after profiling |
+| `events` table (alerts, suspends, fills, rewinds, fingersticks, calibrations) | Add as a separate table and capability | Any loop-behaviour analysis |
+| Wizard fields (carb ratio, correction, targets) | A `wizard` table, or `PUMP_SETTINGS` | Bolus-calculator analyses |
+| Persistence | Parquet directory plus `manifest.json` with a sha256 per table | The first save or load command |
+| Validation library | Keep hand-written validators, or adopt `pandera` | More tables |
+| Backend | Stay with pandas, or Polars if profiling demands it | Slice 3 |
+| `not_delivered` status | Confirm it occurs in real data, otherwise remove | The CareLink importer |
 
 ## Consequences
 
-- Swapping the backend later means changing two modules, but any code that uses DataFrame methods outside `datamodel` would also need changing, so keep such use thin.
-- Validation runs on every construction, which is safe and has a cost at large row counts. Revisit this if profiling shows it matters.
-- Because `Timestamp` equality ignores the offset, tests assert offsets explicitly, and anything that deduplicates by time must decide how to treat differing offsets.
-- Keeping original units only per session is lossy for sources that mix units or round values, so the importer work may force the `original_value` decision early.
-- The three table schemas and the insulin kinds may change once the real export is inspected, and `schema_version` exists so that such a change can be versioned.
+- Insulin-on-board from this export can only use boluses. Automatic insulin is daily totals, so any bolus-only estimate understates the real value. Analyses must carry an evidence note saying so (hazard log H8).
+- Swapping the backend later means changing two modules, as long as DataFrame use outside `datamodel` stays thin.
+- Validation runs on every construction. Revisit if profiling shows a cost.
+- `Timestamp` equality ignores the offset, so tests assert offsets explicitly.
+- Per-session units are lossy for a source that mixes units. Such a source would need a schema change, which `schema_version` allows.
