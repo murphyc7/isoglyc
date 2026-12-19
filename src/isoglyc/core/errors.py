@@ -19,3 +19,23 @@ class NonexistentLocalTimeError(TimeError):
 
 class SchemaError(IsoglycError, ValueError):
     """A table, session or dataset violates the canonical schema (ADR-0002)."""
+
+
+class PluginError(IsoglycError):
+    """A plugin could not be registered, found or loaded."""
+
+
+class UnknownPluginError(PluginError, LookupError):
+    """No plugin is registered under the requested name."""
+
+
+class IngestError(IsoglycError):
+    """A source could not be read as a dataset."""
+
+
+class UnsupportedSourceError(IngestError):
+    """No importer recognises the source."""
+
+
+class AmbiguousSourceError(IngestError):
+    """Several importers recognise the source about equally well."""
