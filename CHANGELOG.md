@@ -4,6 +4,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+- Update schema tables following examination of real HCL pump data, revised ADRs ([#14](https://github.com/murphyc7/isoglyc/pull/14)).
 - Add core data model ([#10](https://github.com/murphyc7/isoglyc/pull/10))
 - Finalise ADRs and docs ([#9](https://github.com/murphyc7/isoglyc/pull/9)).
 - Add relevant badges to `README.md` ([#7](https://github.com/murphyc7/isoglyc/pull/7)).
