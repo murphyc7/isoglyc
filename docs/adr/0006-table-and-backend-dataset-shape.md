@@ -38,7 +38,8 @@ ADR-0002 defines one canonical schema for real exports and simulator output, but
    - basal rows are loaded into `basal_schedule` and never summed as insulin
    - the clock is resolved with a configured zone plus the file-order boundary of a manual clock change; DST handling uses `fold` per segment
    - overlapping exports are de-duplicated by content, not by the per-file `Index`
-   - For devices that follow a zone, wall times are resolved in chronological order: a repeated wall time is read as its first occurrence unless time has stepped backwards into it. Resolution is exact when readings are closer together than the clock change. Hand-set clocks are reported as `clock_step_unexplained` and need a vendor-specific resolver.
+   - for devices that follow a zone, wall times are resolved in chronological order: a repeated wall time is read as its first occurrence unless time has stepped backwards into it. Resolution is exact when readings are closer together than the clock change. Hand-set clocks are reported as `clock_step_unexplained` and need a vendor-specific resolver.
+   - Sensor sessions: all glucose from one file goes in one session. Detecting sensor changes is deferred, so H8 stays Open.
 
 ## Open items
 
