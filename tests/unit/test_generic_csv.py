@@ -45,7 +45,7 @@ def codes(result: ImportResult) -> list[str]:
     return [i.code for i in result.issues]
 
 
-# ------------------------------------------------------------------------- the basics
+# the basics
 
 
 def test_a_simple_file_loads_as_one_session(tmp_path: Path) -> None:
@@ -94,7 +94,7 @@ def test_the_sampling_interval_is_the_median_gap(tmp_path: Path) -> None:
     assert result.dataset.sessions[0].sampling_interval == timedelta(minutes=1)
 
 
-# -------------------------------------------------------------------- order and clocks
+# order and clocks
 
 
 def test_newest_first_files_give_the_same_dataset(tmp_path: Path) -> None:
@@ -160,7 +160,7 @@ def test_an_explicit_time_format_with_a_zone_is_aware(tmp_path: Path) -> None:
     assert read(tmp_path, text, options).dataset.glucose["offset_minutes"].tolist() == [120]
 
 
-# ----------------------------------------------------------------------- file layouts
+# file layouts
 
 
 def test_separate_date_and_time_columns(tmp_path: Path) -> None:
@@ -240,7 +240,7 @@ def test_byte_order_marks_and_windows_line_ends(tmp_path: Path) -> None:
     assert len(read(tmp_path, text).dataset.glucose) == 1
 
 
-# ------------------------------------------------------------------------------ units
+# units
 
 
 def test_units_from_the_header_the_setting_or_the_values(tmp_path: Path) -> None:
@@ -258,7 +258,7 @@ def test_units_from_the_header_the_setting_or_the_values(tmp_path: Path) -> None
         read(tmp_path, csv_text(rows), ImportOptions("UTC", settings={"unit": "grams"}))
 
 
-# -------------------------------------------------------------------- bad rows and files
+# bad rows and files
 
 
 def test_unreadable_rows_are_skipped_and_counted(tmp_path: Path) -> None:
@@ -329,7 +329,7 @@ def test_error_messages_do_not_contain_row_values(tmp_path: Path) -> None:
     assert needle not in str(info.value)
 
 
-# ----------------------------------------------------------- detection and the contract
+# detection and the contract
 
 
 def test_sniff_recognises_headers_and_rejects_everything_else(tmp_path: Path) -> None:

@@ -4,7 +4,7 @@ Everything here is invented. It copies the *structure* found by inspecting one r
 never its values, so it can be committed and shared. Structural properties planted:
 
 * a short preamble, then three blocks (pump events, aggregated automatic insulin, sensor),
-  each introduced by a five-field separator row and its own header row
+  each introduced by a five-field separator row and then the same 54-column header row
 * rows written newest first, as real exports are
 * two rows per bolus (a completion row, then the request row), a bolus number that is reused
   later, and a lone cancellation row for a cancelled bolus
@@ -14,12 +14,15 @@ never its values, so it can be committed and shared. Structural properties plant
 * sensor glucose every 5 minutes on a 0.1 mmol/L grid printed with two decimals, with some
   slots replaced by sensor exception rows and some extra event-marker rows
 * optionally, a pump clock that is set back by an odd number of minutes part way through, which
-  interleaves two streams of glucose readings
+  interleaves two streams of glucose readings. The one row that records the change shows the
+  clock reading before the change in ``Date`` and ``Time`` and the reading after it in
+  ``New Device Time``, as in a real export
 
-Assumptions to confirm against the real file's masked structure: each block has its own
-header starting ``Index,Date,Time``; ``Index`` counts rows continuously in file order;
-the text of categorical columns not seen in the inspection (bolus type, wizard status, alert,
-sensor exception, event marker) is a placeholder; the preamble layout is invented.
+Confirmed against the real file's masked structure: every block repeats one 54-column header
+that starts ``Index,Date,Time,New Device Time,BG Source``, and ``Index`` counts rows
+continuously in file order. Still assumed: the order of the other columns, the 12 columns not
+seen in the inspection (named ``Unseen Column N``), the text of categorical columns not seen
+(bolus type, wizard status, alert, sensor exception, event marker) and the preamble layout.
 """
 
 import argparse
@@ -63,21 +66,23 @@ PUMP_COLUMNS = (
     "BWZ Insulin Sensitivity (mmol/L/U)", "BWZ Active Insulin (U)", "Insulin Action Curve Time",
     "New Device Time",
 )  # fmt: skip
-DAILY_COLUMNS = (
-    "Index", "Date", "Time", "Bolus Type", "Bolus Volume Selected (U)",
-    "Bolus Volume Delivered (U)", "Bolus Source",
-)  # fmt: skip
 SENSOR_COLUMNS = (
-    "Index", "Date", "Time", "Sensor Glucose (mmol/L)", "ISIG Value", "Sensor Exception",
-    "Event Marker",
+    "Sensor Glucose (mmol/L)", "ISIG Value", "Sensor Exception", "Event Marker",
 )  # fmt: skip
+_LEADING = ("Index", "Date", "Time", "New Device Time", "BG Source")
+#: The one header every block repeats. The first five names are as in a real export.
+COLUMNS = (
+    *_LEADING,
+    *(c for c in PUMP_COLUMNS if c not in _LEADING),
+    *SENSOR_COLUMNS,
+    *(f"Unseen Column {n}" for n in range(1, 13)),
+)
 
 _RULE = "-------"
 _BASAL_HOURS = (0, 6, 12, 20)
 _BASAL_RATES = (0.55, 0.70, 0.60, 0.65)
 _MEAL_HOURS = (8, 13, 19)
 _Add = Callable[..., None]
-_ROW_KEYS = {"pump": PUMP_COLUMNS, "daily": DAILY_COLUMNS, "sensor": SENSOR_COLUMNS}
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,7 +159,7 @@ def _fmt_units(value: float) -> str:
     return f"{value:.3f}"
 
 
-def _build_clock(spec: CareLinkSpec) -> PumpClock:
+def _build_clock(spec: CareLinkSpec, *, with_set_back: bool = True) -> PumpClock:
     end = spec.start + timedelta(days=spec.days)
     zone = ZoneInfo(spec.zone)
     if spec.pump_follows_dst:
@@ -162,7 +167,7 @@ def _build_clock(spec: CareLinkSpec) -> PumpClock:
     else:
         offset = zone_offset_minutes(zone, spec.start)
         clock = fixed_clock(offset, spec.start)
-    if spec.set_back_minutes:
+    if spec.set_back_minutes and with_set_back:
         at = spec.start + timedelta(days=spec.set_back_after_days)
         clock = set_back(clock, at, spec.set_back_minutes)
     return clock
@@ -188,8 +193,14 @@ def generate(spec: CareLinkSpec | None = None) -> SyntheticExport:
     daily = _daily_rows(spec, rng, clock, end, add)
     if spec.set_back_minutes:
         at = spec.start + timedelta(days=spec.set_back_after_days)
-        new_time = clock.local(at).strftime("%Y/%m/%d %H:%M:%S")
-        add("pump", at, **{"New Device Time": new_time})
+        before = _build_clock(spec, with_set_back=False).local(at)
+        add(
+            "pump",
+            at,
+            Date=f"{before:%Y/%m/%d}",
+            Time=f"{before:%H:%M:%S}",
+            **{"New Device Time": f"{clock.local(at):%Y/%m/%d %H:%M:%S}"},
+        )
 
     truth = SyntheticTruth(tuple(glucose), tuple(boluses), tuple(daily), clock)
     return SyntheticExport(_render(spec, rows, clock), truth)
@@ -361,9 +372,8 @@ def _render(spec: CareLinkSpec, rows: dict[str, list[_Row]], clock: PumpClock) -
     )
     index = 0
     for key, separator in blocks:
-        columns = _ROW_KEYS[key]
         writer.writerow(separator)
-        writer.writerow(columns)
+        writer.writerow(COLUMNS)
         # Newest first. Equal instants keep later-generated rows first.
         for row in sorted(rows[key], key=lambda r: (r.utc, r.seq), reverse=True):
             local = clock.local(row.utc)
@@ -373,7 +383,7 @@ def _render(spec: CareLinkSpec, rows: dict[str, list[_Row]], clock: PumpClock) -
                 "Time": f"{local:%H:%M:%S}",
                 **row.values,
             }
-            writer.writerow([values.get(c, "") for c in columns])
+            writer.writerow([values.get(c, "") for c in COLUMNS])
             index += 1
     return out.getvalue().encode("utf-8-sig")
 
