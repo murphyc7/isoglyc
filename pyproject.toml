@@ -171,3 +171,13 @@ source_modules = [
     "isoglyc.simulation",
 ]
 forbidden_modules = ["isoglyc.testing"]
+
+[[tool.importlinter.contracts]]
+name = "Synthetic generators are standard library only and independent of the library"
+type = "forbidden"
+source_modules = ["isoglyc.testing.synthetic"]
+forbidden_modules = [
+    "pandas", "numpy", "isoglyc.core", "isoglyc.datamodel", "isoglyc.plugins", "isoglyc.ingest",
+    "isoglyc.metrics", "isoglyc.analysis", "isoglyc.plant", "isoglyc.sensor",
+    "isoglyc.controllers", "isoglyc.simulation", "isoglyc.testing.contract",
+]
