@@ -5,9 +5,11 @@ and never gives advice. Issue messages must not contain values copied from the s
 because exports hold personal health data.
 """
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
+from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 from zoneinfo import ZoneInfo
 
@@ -30,16 +32,23 @@ class Sniff:
 
 @dataclass(frozen=True, slots=True)
 class ImportOptions:
-    """Choices the caller makes. ``timezone`` is the IANA zone the source's local times use."""
+    """Choices the caller makes.
+
+    ``timezone`` is the IANA zone the source's local times use. ``settings`` holds
+    importer-specific text options (column names, units, formats). Each importer documents
+    the keys it reads and ignores the rest.
+    """
 
     timezone: str
     dataset_id: str | None = None
+    settings: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         try:
             ZoneInfo(self.timezone)
         except (KeyError, ValueError, OSError) as exc:
             raise IngestError(f"unknown time zone: {self.timezone!r}") from exc
+        object.__setattr__(self, "settings", MappingProxyType(dict(self.settings)))
 
     @property
     def zone(self) -> ZoneInfo:

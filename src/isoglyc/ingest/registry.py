@@ -28,9 +28,9 @@ def _validate(name: str, obj: object) -> Importer:
     return obj
 
 
-def new_registry() -> Registry[Importer]:
-    """A fresh importer registry. Tests use this to stay isolated from installed plugins."""
-    return Registry(IMPORTER_GROUP, kind="importer", validate=_validate)
+def new_registry(*, discover: bool = True) -> Registry[Importer]:
+    """A fresh importer registry. Tests pass ``discover=False`` to ignore installed plugins."""
+    return Registry(IMPORTER_GROUP, kind="importer", validate=_validate, discover=discover)
 
 
 importers: Registry[Importer] = new_registry()
