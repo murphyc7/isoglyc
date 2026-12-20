@@ -9,10 +9,8 @@ from pathlib import Path
 import pytest
 
 from isoglyc.testing.synthetic.carelink import (
-    DAILY_COLUMNS,
+    COLUMNS,
     PRIVATE_STRINGS,
-    PUMP_COLUMNS,
-    SENSOR_COLUMNS,
     SOURCE_AUTO,
     SOURCE_CORRECTION,
     SOURCE_MEAL,
@@ -85,7 +83,10 @@ def test_file_layout(plain: SyntheticExport) -> None:
     assert [s[2] for s in parsed.separators] == ["Pump", "Pump", "Sensor"]
     assert [len(s) for s in parsed.separators] == [5, 5, 5]
     assert parsed.separators[1][4] == "Aggregated Auto Insulin Data "
-    assert parsed.headers == [list(PUMP_COLUMNS), list(DAILY_COLUMNS), list(SENSOR_COLUMNS)]
+    assert parsed.headers == [list(COLUMNS)] * 3
+    assert len(COLUMNS) == 54
+    assert len(set(COLUMNS)) == 54
+    assert COLUMNS[:5] == ("Index", "Date", "Time", "New Device Time", "BG Source")
 
 
 def test_index_counts_rows_in_file_order(plain: SyntheticExport) -> None:
@@ -309,3 +310,10 @@ def test_command_line_writes_a_file(tmp_path: Path, capsys: pytest.CaptureFixtur
         target.read_bytes() == generate(CareLinkSpec(seed=3, days=1, set_back_minutes=59)).content
     )
     assert str(target) in capsys.readouterr().out
+
+
+def test_the_set_back_row_shows_the_old_clock_and_the_new_one(faulty: SyntheticExport) -> None:
+    rows = [r for r in parse(faulty).blocks[0] if r["New Device Time"]]
+    assert len(rows) == 1
+    new = datetime.strptime(rows[0]["New Device Time"], "%Y/%m/%d %H:%M:%S").replace(tzinfo=UTC)
+    assert (new - when(rows[0])).total_seconds() == -59 * 60
