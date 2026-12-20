@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Clock resolver for devices that follow a time zone, and a generic CSV importer for CGM readings. Import options now carry importer-specific settings ([#17](https://github.com/murphyc7/isoglyc/pull/17)).
 - Importer contract suite and a seeded synthetic CareLink-style export generator with ground truth ([#16](https://github.com/murphyc7/isoglyc/pull/16)).
 - Importer protocol, source detection and a generic plugin registry with entry-point discovery ([#15](https://github.com/murphyc7/isoglyc/pull/15)).
 - Update schema tables following examination of real HCL pump data, revised ADRs ([#14](https://github.com/murphyc7/isoglyc/pull/14)).
