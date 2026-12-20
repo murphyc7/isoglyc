@@ -19,6 +19,7 @@ The project aims to support many data sources, plant models, insulin models and 
 6. **Python 3.13 minimum,** with 3.14 in the CI matrix.
 7. Every importer must pass `isoglyc.testing.contract.run_contract`. Importers installed in the environment are checked automatically by tests/contract. Test data comes from the synthetic generators, which depend on nothing in the library.
 8. The generic registry lives in `plugins`. Each plugin Protocol lives beside the code that uses it, for example `Importer` in `ingest`, so `plugins` never imports the data model. An import-linter contract enforces this.
+9. Importers receive free-form text settings through `ImportOptions.settings` and document the keys they read. Registries accept `discover=False` so tests see only the importers they register.
 
 ## Consequences
 
