@@ -23,7 +23,7 @@ from isoglyc.testing.synthetic.carelink import (
 
 OPTIONS = ImportOptions("Europe/London")
 
-# --------------------------------------------------- building small files by hand
+# building small files by hand
 
 Cells = dict[str, str]
 Row = tuple[str, str, Cells]
@@ -56,8 +56,6 @@ def reading(date: str, time: str, mmol: str = "6.50") -> tuple[str, str, Cells]:
     return date, time, {"Sensor Glucose (mmol/L)": mmol}
 
 
-# ------------------------------------------------------------------------
-
 IMPORTER = CareLinkImporter()
 
 
@@ -79,7 +77,7 @@ def glucose_utc(result: ImportResult) -> list[datetime]:
     return [t.to_pydatetime() for t in result.dataset.glucose["utc"]]
 
 
-# ----------------------------------------------------------------- against the truth
+# against the truth
 
 
 def test_a_plain_export_is_recovered_exactly(tmp_path: Path) -> None:
@@ -191,7 +189,7 @@ def test_an_export_without_insulin_rows_still_loads_as_cgm_only(tmp_path: Path) 
     assert result.dataset.boluses is None
 
 
-# ------------------------------------------------------------------------- sniffing
+# sniffing
 
 
 def test_sniff_recognises_exports_and_nothing_else(tmp_path: Path) -> None:
@@ -203,7 +201,7 @@ def test_sniff_recognises_exports_and_nothing_else(tmp_path: Path) -> None:
     assert IMPORTER.sniff(other).confidence == 0.0
 
 
-# ------------------------------------------------------------- hand-built edge cases
+# hand-built edge cases
 
 
 def pump(*rows: tuple[str, str, dict[str, str]]) -> Block:

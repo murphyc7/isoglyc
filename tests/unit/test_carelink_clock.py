@@ -31,7 +31,7 @@ def change_of(delta: timedelta) -> ClockChange:
     return ClockChange(before, before + delta)
 
 
-# ------------------------------------------------------------------- locate_boundary
+# locate_boundary
 
 
 @pytest.mark.parametrize("minutes", [-60, -59, -30, 15, 60, 90])
@@ -71,7 +71,7 @@ def test_no_boundary_in_a_stream_that_is_too_short_or_not_newest_first() -> None
     assert locate_boundary(oldest_first, change_of(delta)) is None
 
 
-# ------------------------------------------------------------------------------ place
+# place
 
 
 def true_series(n: int) -> list[datetime]:

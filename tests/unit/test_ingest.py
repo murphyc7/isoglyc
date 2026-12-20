@@ -90,7 +90,7 @@ def source(tmp_path: Path) -> Path:
     return path
 
 
-# ------------------------------------------------------------------------- value types
+# value types
 
 
 def test_sniff_confidence_must_be_a_probability() -> None:
@@ -124,7 +124,7 @@ def test_the_protocol_is_checked_structurally() -> None:
     assert not isinstance(object(), Importer)
 
 
-# ---------------------------------------------------------------------------- detection
+# detection
 
 
 def test_detect_picks_the_best_match(source: Path) -> None:
@@ -171,7 +171,7 @@ def test_missing_sources_are_rejected_before_any_sniffing(tmp_path: Path) -> Non
             call()
 
 
-# -------------------------------------------------------------------------------- load
+# load
 
 
 def test_load_detects_the_importer_when_none_is_named(source: Path) -> None:

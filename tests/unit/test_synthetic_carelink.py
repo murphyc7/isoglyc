@@ -71,7 +71,7 @@ def faulty() -> SyntheticExport:
     return generate(CareLinkSpec(days=3, set_back_minutes=59, set_back_after_days=1.5))
 
 
-# ----------------------------------------------------------------------------- layout
+# layout
 
 
 def test_file_layout(plain: SyntheticExport) -> None:
@@ -107,7 +107,7 @@ def test_planted_private_text_is_in_the_file(plain: SyntheticExport) -> None:
     assert plain.truth.private_strings == PRIVATE_STRINGS
 
 
-# ---------------------------------------------------------------------------- glucose
+# glucose
 
 
 def test_glucose_is_on_a_five_minute_grid_and_a_tenth_grid(plain: SyntheticExport) -> None:
@@ -141,7 +141,7 @@ def test_truth_matches_the_rows_through_the_pump_clock(plain: SyntheticExport) -
     assert emitted == expected
 
 
-# ----------------------------------------------------------------------------- boluses
+# boluses
 
 
 def _bolus_rows(parsed: Parsed) -> list[Row]:
@@ -209,7 +209,7 @@ def test_cancelled_boluses_leave_a_lone_row_and_a_partial_delivery(plain: Synthe
     )
 
 
-# ----------------------------------------------------------- basal, daily, other rows
+# basal, daily, other rows
 
 
 def test_basal_rows_are_a_schedule_with_no_delivery_fields(plain: SyntheticExport) -> None:
@@ -242,7 +242,7 @@ def test_bolus_source_labels_are_the_vendor_strings_seen_in_real_exports() -> No
     assert SOURCE_AUTO == "CLOSED_LOOP_AUTO_INSULIN"
 
 
-# ---------------------------------------------------------------------- clock changes
+# clock changes
 
 
 def test_no_new_device_time_without_a_clock_fault(plain: SyntheticExport) -> None:
@@ -281,7 +281,7 @@ def test_a_dst_following_pump_repeats_an_hour_in_autumn() -> None:
     assert len(times) - len(set(times)) >= 10  # the repeated hour appears as duplicate stamps
 
 
-# ------------------------------------------------------------------------ determinism
+# determinism
 
 
 def test_the_same_spec_gives_the_same_bytes() -> None:

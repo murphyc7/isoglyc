@@ -47,7 +47,7 @@ def _daily(t0: Timestamp, *dates: str) -> pd.DataFrame:
     return make_auto_insulin_daily_table(rows)
 
 
-# ---------------------------------------------------------------- builders and empties
+# builders and empties
 
 
 def test_builders_produce_valid_tables(t0: Timestamp) -> None:
@@ -78,7 +78,7 @@ def test_builders_sort_by_time(t0: Timestamp) -> None:
     validate_basal_schedule(schedule)
 
 
-# --------------------------------------------------------------- shared column rules
+# shared column rules
 
 
 def test_missing_column_is_reported(t0: Timestamp) -> None:
@@ -115,7 +115,7 @@ def test_rows_must_be_sorted(t0: Timestamp) -> None:
         validate_glucose(_glucose(t0).iloc[::-1])
 
 
-# ----------------------------------------------------------------------------- glucose
+# glucose
 
 
 @pytest.mark.parametrize("bad", [0.0, -1.0, float("inf")])
@@ -136,7 +136,7 @@ def test_duplicate_readings_are_rejected(t0: Timestamp) -> None:
         validate_glucose(make_glucose_table([(t0, 100.0), (t0, 101.0)], "s1"))
 
 
-# ----------------------------------------------------------------------------- boluses
+# boluses
 
 
 def test_bolus_without_a_delivered_amount_is_valid_unless_delivered(t0: Timestamp) -> None:
@@ -173,7 +173,7 @@ def test_bolus_categories_are_checked(t0: Timestamp) -> None:
         validate_boluses(table.assign(source=[1]))
 
 
-# ---------------------------------------------------------------- carbs, basal, daily
+# carbs, basal, daily
 
 
 def test_zero_grams_are_valid_and_negative_are_not(t0: Timestamp) -> None:
