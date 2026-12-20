@@ -33,6 +33,9 @@ analysis = ["numpy>=2.3", "pandas>=2.3", "scipy>=1.16"]
 sim = ["numpy>=2.3", "pandas>=2.3", "scipy>=1.16"]
 # Planned, added when the corresponding slice starts: ml, report, jax.
 
+[project.entry-points."isoglyc.importers"]
+generic_csv = "isoglyc.ingest.generic_csv:GenericCsvImporter"
+
 [project.scripts]
 isoglyc = "isoglyc.cli:main"
 
