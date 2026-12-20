@@ -4,7 +4,7 @@
 
 ## Context
 
-The project aims to support many data sources, plant models, insulin models and controllers over time, from one maintainer and later contributors. It also needs a hard separation between what a controller may see and the simulated truth. The generic registry lives in `plugins`. Each plugin Protocol lives beside the code that uses it, for example `Importer` in `ingest`, so `plugins` never imports the data model. An import-linter contract enforces this.
+The project aims to support many data sources, plant models, insulin models and controllers over time, from one maintainer and later contributors. It also needs a hard separation between what a controller may see and the simulated truth.
 
 ## Decision
 
@@ -17,6 +17,8 @@ The project aims to support many data sources, plant models, insulin models and 
     - `core` imports nothing else from the package.
 5. **One repository, one distribution** with extras (`analysis`, `sim`, later `ml`, `report`, `jax`). The core stays dependency-free. Splitting into several distributions via a `uv` workspace remains possible and would not change import paths.
 6. **Python 3.13 minimum,** with 3.14 in the CI matrix.
+7. Every importer must pass `isoglyc.testing.contract.run_contract`. Importers installed in the environment are checked automatically by tests/contract. Test data comes from the synthetic generators, which depend on nothing in the library.
+8. The generic registry lives in `plugins`. Each plugin Protocol lives beside the code that uses it, for example `Importer` in `ingest`, so `plugins` never imports the data model. An import-linter contract enforces this.
 
 ## Consequences
 
