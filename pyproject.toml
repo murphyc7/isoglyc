@@ -35,6 +35,7 @@ sim = ["numpy>=2.3", "pandas>=2.3", "scipy>=1.16"]
 
 [project.entry-points."isoglyc.importers"]
 generic_csv = "isoglyc.ingest.generic_csv:GenericCsvImporter"
+carelink = "isoglyc.ingest.carelink:CareLinkImporter"
 
 [project.scripts]
 isoglyc = "isoglyc.cli:main"

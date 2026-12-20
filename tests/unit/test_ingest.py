@@ -212,4 +212,4 @@ def test_importer_name_must_match_its_registration(source: Path) -> None:
 
 def test_the_global_registry_only_lists_importers_this_package_installs() -> None:
     assert importers.group == "isoglyc.importers"
-    assert set(importers.names()) <= {"generic_csv"}  # whatever this package installs
+    assert set(importers.names()) <= {"generic_csv", "carelink"}  # whatever this package installs

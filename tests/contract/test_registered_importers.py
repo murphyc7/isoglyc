@@ -1,7 +1,7 @@
 """Every importer installed in this environment must pass the shared contract.
 
 Each importer needs a sample factory in ``SAMPLES``: given a directory it returns the
-contract case to run. The CareLink importer adds its entry when it is introduced.
+contract case to run.
 """
 
 from collections.abc import Callable
@@ -14,6 +14,7 @@ import pytest
 from isoglyc.ingest.protocol import ImportOptions
 from isoglyc.ingest.registry import importers
 from isoglyc.testing.contract import ContractCase, run_contract
+from isoglyc.testing.synthetic.carelink import PRIVATE_STRINGS, CareLinkSpec, generate
 
 pytestmark = pytest.mark.contract
 
@@ -31,7 +32,29 @@ def _generic_csv(directory: Path) -> ContractCase:
     return ContractCase(importers.get("generic_csv"), path, ImportOptions("Europe/London"))
 
 
-SAMPLES: dict[str, Callable[[Path], ContractCase]] = {"generic_csv": _generic_csv}
+def _carelink(directory: Path) -> ContractCase:
+    # Autumn, with a hand-set clock, so the sample exercises the clock resolver too.
+    spec = CareLinkSpec(
+        start=datetime(2026, 10, 24, 12, tzinfo=UTC),
+        days=3,
+        set_back_minutes=60,
+        set_back_after_days=1.2,
+        cancellations=1,
+    )
+    path = directory / "export.csv"
+    path.write_bytes(generate(spec).content)
+    return ContractCase(
+        importers.get("carelink"),
+        path,
+        ImportOptions("Europe/London"),
+        private_strings=PRIVATE_STRINGS,
+    )
+
+
+SAMPLES: dict[str, Callable[[Path], ContractCase]] = {
+    "generic_csv": _generic_csv,
+    "carelink": _carelink,
+}
 
 
 def test_every_registered_importer_has_a_sample() -> None:
