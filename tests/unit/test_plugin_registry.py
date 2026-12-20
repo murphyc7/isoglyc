@@ -61,6 +61,18 @@ def test_register_get_and_names_are_sorted(entry_points: list[EntryPoint]) -> No
     assert reg.group == GROUP
 
 
+def test_installed_entry_points_can_be_ignored(
+    entry_points: list[EntryPoint], plugin_module: types.ModuleType
+) -> None:
+    plugin_module.Make = lambda: Widget("viaep")  # type: ignore[attr-defined]
+    entry_points.append(_ep("viaep", "Make"))
+    quiet: Registry[Widget] = Registry(GROUP, kind="widget", validate=_validate, discover=False)
+    assert quiet.names() == []
+    quiet.register("viaep", lambda: Widget("viaep"))  # the same name is free to register
+    assert quiet.names() == ["viaep"]
+    assert quiet.problems() == {}
+
+
 def test_plugins_are_created_once(entry_points: list[EntryPoint]) -> None:
     calls: list[int] = []
 

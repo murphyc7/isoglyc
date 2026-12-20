@@ -19,8 +19,20 @@ from isoglyc.core.errors import PluginError, UnknownPluginError
 class Registry[T]:
     """Maps plugin names to validated plugin instances."""
 
-    def __init__(self, group: str, *, kind: str, validate: Callable[[str, object], T]) -> None:
-        """``validate(name, obj)`` returns ``obj`` as a ``T`` or raises ``PluginError``."""
+    def __init__(
+        self,
+        group: str,
+        *,
+        kind: str,
+        validate: Callable[[str, object], T],
+        discover: bool = True,
+    ) -> None:
+        """``validate(name, obj)`` returns ``obj`` as a ``T`` or raises ``PluginError``.
+
+        With ``discover=False`` installed entry points are ignored, so tests see only what
+        they register themselves.
+        """
+        self._scan_entry_points = discover
         self._group = group
         self._kind = kind
         self._validate = validate
@@ -98,7 +110,7 @@ class Registry[T]:
     def _discovered(self) -> dict[str, EntryPoint]:
         if self._entry_points is None:
             found: dict[str, EntryPoint] = {}
-            for ep in entry_points(group=self._group):
+            for ep in entry_points(group=self._group) if self._scan_entry_points else ():
                 if ep.name in self._conflicts:
                     continue
                 if ep.name not in found:

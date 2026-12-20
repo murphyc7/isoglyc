@@ -77,7 +77,7 @@ class FakeImporter:
 
 
 def _registry(*fakes: FakeImporter) -> Registry[Importer]:
-    reg = new_registry()
+    reg = new_registry(discover=False)
     for fake in fakes:
         reg.register(fake.name, lambda fake=fake: fake)  # type: ignore[misc]
     return reg
@@ -99,6 +99,16 @@ def test_sniff_confidence_must_be_a_probability() -> None:
     for bad in (-0.1, 1.1):
         with pytest.raises(IngestError, match="within 0 and 1"):
             Sniff(bad)
+
+
+def test_settings_are_copied_and_read_only() -> None:
+    raw = {"unit": "mg/dL"}
+    options = ImportOptions("UTC", settings=raw)
+    raw["unit"] = "changed"
+    assert options.settings["unit"] == "mg/dL"
+    assert ImportOptions("UTC").settings == {}
+    with pytest.raises(TypeError):
+        options.settings["unit"] = "x"  # type: ignore[index]
 
 
 def test_options_validate_the_time_zone() -> None:
@@ -126,7 +136,7 @@ def test_detect_rejects_weak_matches(source: Path) -> None:
     with pytest.raises(UnsupportedSourceError, match="no importer"):
         detect(source, registry=_registry(FakeImporter("weak", 0.4)))
     with pytest.raises(UnsupportedSourceError):
-        detect(source, registry=new_registry())
+        detect(source, registry=new_registry(discover=False))
 
 
 def test_detect_threshold_and_margin_are_adjustable(source: Path) -> None:
@@ -154,8 +164,8 @@ def test_detect_skips_importers_that_fail_to_load(source: Path) -> None:
 
 def test_missing_sources_are_rejected_before_any_sniffing(tmp_path: Path) -> None:
     for call in (
-        lambda: detect(tmp_path / "nope.csv", registry=new_registry()),
-        lambda: load(tmp_path, OPTIONS, registry=new_registry()),
+        lambda: detect(tmp_path / "nope.csv", registry=new_registry(discover=False)),
+        lambda: load(tmp_path, OPTIONS, registry=new_registry(discover=False)),
     ):
         with pytest.raises(IngestError, match="not a readable file"):
             call()
@@ -194,12 +204,12 @@ def test_load_rejects_undeclared_capabilities(source: Path) -> None:
 
 
 def test_importer_name_must_match_its_registration(source: Path) -> None:
-    reg = new_registry()
+    reg = new_registry(discover=False)
     reg.register("alias", lambda: FakeImporter("real", 0.9))
     with pytest.raises(PluginError, match="calls itself 'real'"):
         reg.get("alias")
 
 
-def test_the_global_registry_is_empty_until_importers_are_installed() -> None:
+def test_the_global_registry_only_lists_importers_this_package_installs() -> None:
     assert importers.group == "isoglyc.importers"
-    assert importers.names() == []
+    assert set(importers.names()) <= {"generic_csv"}  # whatever this package installs

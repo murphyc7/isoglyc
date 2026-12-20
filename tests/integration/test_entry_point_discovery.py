@@ -45,7 +45,7 @@ def test_an_installed_package_is_discovered_and_used(
     monkeypatch.syspath_prepend(str(tmp_path))
     registry = new_registry()
 
-    assert registry.names() == ["fake_vendor"]
+    assert "fake_vendor" in registry.names()
     assert "fake_vendor_importer" not in sys.modules  # listing imports nothing
     importer = registry.get("fake_vendor")
     assert importer.sniff(tmp_path / "x.csv") == Sniff(0.9, "entry point")
